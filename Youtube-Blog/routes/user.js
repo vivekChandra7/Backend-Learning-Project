@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const User = require("../models/user");
+const { createTokenForUser } = require("../Service/authentication");
 
 const router = Router();
 
@@ -12,15 +13,21 @@ router.get("/signup", (req, res) => {
 });
 
 router.post("/signin", async (req, res) => {
+  
   const { email, password } = req.body;
-
   try {
-    const loggedInUser = await User.matchPassword(email, password);
-    console.log("User", loggedInUser);
-    return res.redirect("/");
-  } catch (error) {
-    return res.status(400).send(error.message);
+    
+    const token  = await User.matchPasswordAndGenerateToken(email, password);
+    return res.cookie("token", token).redirect("/");
+  } catch (err) {
+    return res.render("signin", { 
+      error: "Invalid email or password" 
+    });
   }
+});
+
+router.get ("/logout", (req, res) => {
+  return res.clearCookie("token").redirect("/");
 });
 
 router.post("/signup", async (req, res) => {

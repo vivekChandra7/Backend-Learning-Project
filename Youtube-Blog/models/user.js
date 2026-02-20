@@ -1,5 +1,7 @@
 const { createHmac, randomBytes } = require("crypto");
 const mongoose = require("mongoose");
+const { createTokenForUser } = require("../Service/authentication");
+
 
 const { Schema } = mongoose;
 
@@ -35,29 +37,24 @@ const userSchema = new Schema(
 );
 
 
-// 🔐 HASH PASSWORD BEFORE SAVE
-userSchema.pre("save", function (next) {
-  const user = this;
-
-  if (!user.isModified("password")) {
-    return next();
-  }
+//  HASH PASSWORD BEFORE SAVE
+userSchema.pre("save", function () {
+  if (!this.isModified("password")) return;
 
   const salt = randomBytes(16).toString("hex");
 
   const hashedPassword = createHmac("sha256", salt)
-    .update(user.password)
+    .update(this.password)
     .digest("hex");
 
-  user.salt = salt;
-  user.password = hashedPassword;
-
-  next();
+  this.salt = salt;
+  this.password = hashedPassword;
 });
 
 
+
 // 🔎 MATCH PASSWORD
-userSchema.static("matchPassword", async function (email, password) {
+userSchema.static("matchPasswordAndGenerateToken", async function (email, password) {
   const user = await this.findOne({ email });
 
   if (!user) throw new Error("User not found");
@@ -69,7 +66,8 @@ userSchema.static("matchPassword", async function (email, password) {
   if (user.password !== hashedPassword)
     throw new Error("Incorrect password");
 
-  return user;
+   const token = createTokenForUser(user);
+   return token;
 });
 
 const User = mongoose.model("user", userSchema);
