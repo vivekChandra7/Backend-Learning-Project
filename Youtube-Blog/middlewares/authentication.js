@@ -4,7 +4,7 @@ const secret = "$uperman@123";
 
 function createTokenForUser(user) {
   const payload = {
-    id: user._id,
+    _id: user._id,   // ✅ CORRECT
     fullName: user.fullName,
     email: user.email,
     role: user.role,
@@ -12,7 +12,6 @@ function createTokenForUser(user) {
 
   return jwt.sign(payload, secret);
 }
-
 function validateToken(token) {
   return jwt.verify(token, secret);
 }
