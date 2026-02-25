@@ -8,6 +8,8 @@ const cookieParser = require("cookie-parser");
 const blogRouter = require("./routes/blog");
 
 const Blog = require("./models/Blog");
+require("./models/user");      // ✅ IMPORTANT
+require("./models/comment");   // ✅ IMPORTANT
 
 const {
   checkForAuthenticationCookie,
