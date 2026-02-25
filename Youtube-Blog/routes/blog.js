@@ -2,6 +2,8 @@ const Router = require("express");
 const multer = require("multer");
 const path = require("path");
 const Blog = require("../models/Blog");
+const Comment = require("../models/comment");
+
 
 const router = Router();
 
@@ -31,14 +33,28 @@ router.get("/add-new", (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const blog = await Blog.findById(req.params.id).populate("createdBy", "name -_id");
-  console.log("blog:", blog);
-   return res.render("blog", {
+  const  blog = await Blog.findById(req.params.id).populate("createdBy");
+  const comments = await Comment.find({ blogId: req.params.id }).populate("createdBy");
+  console.log("BLOG:", blog);
+  console.log("COMMENTS:", comments);
+  return res.render("blog", {
     user: req.user,
     blog,
+    comments,
   });
-   }
-);  
+});
+
+router.post("/comment/:blogId", async (req, res) => {
+
+  const comment = await Comment.create({
+    content: req.body.comment,
+    createdBy: req.user._id || req.user.id,
+    blogId: req.params.blogId,
+  });
+
+  return res.redirect(`/blog/${req.params.blogId}`);
+});
+
 
 router.post("/", upload.single("coverImage"), async (req, res) => {
   try {
