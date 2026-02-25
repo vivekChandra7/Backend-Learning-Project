@@ -70,6 +70,6 @@ userSchema.static("matchPasswordAndGenerateToken", async function (email, passwo
    return token;
 });
 
-const User = mongoose.model("user", userSchema);
+const User = mongoose.model("User", userSchema);
 
 module.exports = User;
