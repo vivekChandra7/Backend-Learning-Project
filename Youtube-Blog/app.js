@@ -1,7 +1,8 @@
+require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const app = express();
-const port = 8000;
+// const port = 8000;
 const mongoose = require("mongoose");
 const useRouter = require("./routes/user");
 const cookieParser = require("cookie-parser");
@@ -18,7 +19,7 @@ const {
 //  MONGOOSE CONNECTION
 mongoose
   .connect(
-    "mongodb+srv://Vivek07:thalavivek@project-1.ludyxbe.mongodb.net/youtube-blog",
+    process.env.MONGO_URL,
   )
   .then((e) => console.log("MongoDb Connected to vivek's cluster"));
 
@@ -41,6 +42,6 @@ app.get("/", async (req, res) => {
 app.use("/user", useRouter);
 app.use("/blog", blogRouter);
 
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
+app.listen(process.env.PORT || 8000, () => {
+  console.log(`Server is running on port ${process.env.PORT || 8000}`);
 });
