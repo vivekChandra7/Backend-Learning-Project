@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const connectToDatabase = require("./connect");
 const path = require("path");
@@ -5,7 +6,7 @@ const URL = require("./models/url");
 const cookieParser = require("cookie-parser");
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 
 const urlRouter = require("./routes/url");
 const staticRouter = require("./routes/staticRouter");
@@ -18,9 +19,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // DB connection
-connectToDatabase(
-  "mongodb+srv://Vivek07:thalavivek@project-1.ludyxbe.mongodb.net/ShortUrl"
-);
+connectToDatabase(process.env.MONGODB_URI);
 
 // EJS setup
 app.set("view engine", "ejs");
