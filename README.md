@@ -13,7 +13,7 @@ This repository groups several self-contained Node.js projects. Every project li
 | Chat-App | Real-time chat application using WebSocket-based bidirectional messaging. | Express, Socket.IO |
 | Image-Upload | File and image upload service with server-side rendering. | Express, Multer, EJS |
 | Node-cluster | Multi-core HTTP server that forks worker processes across available CPUs. | Express, Node Cluster, OS |
-| Node-Streams | File streaming and compression using readable/writable streams. | Express, zlib, fs, Streams |
+| Node-Streams | File streaming and compression using readable/writable streams, with a live status monitor. | Express, zlib, fs, Streams, express-status-monitor |
 | Short-Url | URL shortener with authentication, access control, and click analytics. | Express, MongoDB, Mongoose, JWT |
 | Youtube-Blog | Full-stack blogging platform with users, blogs, and comments. | Express, MongoDB, Mongoose, JWT, Multer, EJS |
 
@@ -77,7 +77,7 @@ Backend Projects/
 
 ## Getting Started
 
-Each project is independent. To run any of them, move into its directory, install dependencies, and start the server.
+Each project is independent and has its own dependency set. To run any of them, move into its directory, install dependencies, and start the server.
 
 ```bash
 # Move into a project directory
@@ -86,11 +86,32 @@ cd Chat-App
 # Install dependencies
 npm install
 
-# Start the development server
+# Start the server (see the table below for the correct script)
 npm run dev
 ```
 
-Projects that use MongoDB require a valid connection string, and those that read configuration from the environment expect a `.env` file in the project directory. Refer to the entry file of each project for the exact variables and port it uses.
+The start script and default port vary by project. The table below lists the command and port for each.
+
+| Project | Start command | Default port | Required environment variables |
+|---------|---------------|--------------|--------------------------------|
+| Chat-App | `npm run dev` | 9000 | — |
+| Image-Upload | `npm run dev` | 8000 | — |
+| Node-cluster | `npm start` | 8000 | — |
+| Node-Streams | `npm run dev` | 8000 | — |
+| Short-Url | `npm run dev` | 8000 (or `PORT`) | `MONGODB_URI`, `PORT` |
+| Youtube-Blog | `npm run dev` or `npm start` | 8000 (or `PORT`) | `MONGO_URL`, `PORT` |
+
+The two database-backed projects require a valid MongoDB connection string supplied through a `.env` file in the project directory. Short-Url includes a `.env.example` showing the expected keys.
+
+```bash
+# Short-Url/.env
+MONGODB_URI=<your MongoDB connection string>
+PORT=8000
+
+# Youtube-Blog/.env
+MONGO_URL=<your MongoDB connection string>
+PORT=8000
+```
 
 ---
 
@@ -106,7 +127,7 @@ An Express service that accepts file and image uploads through multipart form da
 Demonstrates horizontal scaling on a single machine by forking one worker process per CPU core using the native cluster module, allowing the server to handle more concurrent load.
 
 ### Node-Streams
-Shows efficient handling of large files using readable and writable streams, including on-the-fly gzip compression with zlib, avoiding loading entire files into memory.
+Shows efficient handling of large files using readable and writable streams, avoiding loading entire files into memory. The root route streams a file chunk by chunk to the response, while the `/zip` route compresses a source file to gzip on the fly with zlib. A live `express-status-monitor` dashboard exposes real-time server metrics.
 
 ### Short-Url
 A URL shortener that generates compact links, redirects visitors to the original address, tracks visit history, and protects routes with JWT authentication and role-based access control.
